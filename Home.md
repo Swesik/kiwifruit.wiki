@@ -11,23 +11,7 @@ Welcome to the KiwiFruit project documentation! This wiki provides comprehensive
 5. [View UI/UX](View-UI-UX) - User interface and experience design *(to be completed)*
 6. [Team Roster](Team-Roster) - Team members and contributions
 
-## Project Overview
-
-**KiwiFruit** is a SwiftUI iOS application that helps readers share short reflection posts about their reading sessions, track streaks and challenges, and stay focused. The app features:
-
-- 📱 Native iOS app built with SwiftUI
-- 🖼️ Photo sharing with device photo library integration
-- 💬 Social features: posts, likes, and comments
-- 👤 User profiles and authentication
-- 🔄 Infinite-scroll social feed
-- 🌐 Flask backend with REST API
-
-## Quick Links
-
-- **Repository**: [github.com/Swesik/kiwifruit](https://github.com/Swesik/kiwifruit)
-- **iOS Project**: `/kiwifruit/kiwifruit.xcodeproj`
-- **Backend Server**: `/server`
-- **API Specification**: `/kiwifruit/ApiSpec.md`
+---
 
 ## Getting Help
 
