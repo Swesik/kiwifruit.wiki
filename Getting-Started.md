@@ -16,76 +16,17 @@ This guide will help you set up and run the KiwiFruit project on your local mach
 - **pip** (Python package manager)
 - **virtualenv** or **venv** (recommended for isolated environments)
 
-## Dependencies
+## Technology Stack
 
-### iOS App (SwiftUI)
+### iOS (Swift 6.2)
+- **Swift 6.2** with `@Observable` macro and structured concurrency
+- **SwiftUI** for UI (iOS 17.0+)
+- **Xcode 15.0+**
 
-The iOS app is built with **SwiftUI** and uses native iOS frameworks. All dependencies are part of the iOS SDK and require no external package manager.
-
-#### Direct Dependencies:
-- **SwiftUI** - Declarative UI framework for building native iOS interfaces
-- **Swift Observation** - Modern `@Observable` macro for state management (Swift 6.2)
-- **Foundation** - Core Swift framework with async/await networking
-- **PhotosUI** - Framework for accessing device photo library
-- **Swift Concurrency** - Structured concurrency with `async`/`await` and `Task`
-
-#### iOS SDK Requirements:
-- **Swift version**: Swift 6.2 (required for `@Observable` macro)
-- **Minimum iOS version**: iOS 17.0
-- **Target SDK**: iOS 17.0 or latest
-- **Xcode**: 15.0+ with Swift 6.2 support
-
-#### State Management (Swift 6.2):
-- Uses **`@Observable` macro** (NOT `ObservableObject`)
-- **NO** `@Published`, `@StateObject`, `@ObservedObject`, or `@EnvironmentObject`
-- Direct property observation at type level
-- `@Bindable` for two-way bindings
-
-#### Concurrency Model:
-- **Swift Structured Concurrency** only
-- `async`/`await` for all asynchronous operations
-- `@MainActor` for UI-bound ViewModels
-- **NO** `DispatchQueue`, `RunLoop`, or manual threading
-
-### Backend Server (Flask)
-
-The Flask backend handles API requests, user authentication, and data persistence.
-
-#### Direct Dependencies:
-
-Listed in `/server/requirements.txt`:
-
-```
-Flask==2.2.5
-gunicorn==20.1.0
-```
-
-**Dependency Details:**
-
-1. **Flask** (v2.2.5)
-   - Lightweight WSGI web application framework
-   - Handles REST API endpoints
-   - Manages request/response cycles
-   - [Documentation](https://flask.palletsprojects.com/)
-
-2. **gunicorn** (v20.1.0)
-   - Python WSGI HTTP server
-   - Production-grade server for Flask applications
-   - Handles concurrent requests
-   - [Documentation](https://gunicorn.org/)
-
-#### Transitive Dependencies:
-When you install Flask and gunicorn, the following will be installed automatically:
-- `Werkzeug` - WSGI utility library
-- `Jinja2` - Template engine
-- `click` - Command-line interface library
-- `itsdangerous` - Data signing library
-- `MarkupSafe` - Safe string handling
-
-### Database
-- **SQLite3** - Embedded database (included with Python, no installation needed)
-- Database file: `kiwifruit.db` (created automatically on first run)
-- Schema defined in: `/server/schema.sql`
+### Backend
+- **Flask** - Python web framework
+- **SQLite** - Database
+- See `/server/requirements.txt` for dependencies
 
 ## Installation & Setup
 
@@ -220,52 +161,6 @@ kiwifruit/
 │
 └── README.md                  # Project documentation
 ```
-
-## Common Issues & Troubleshooting
-
-### Backend Issues
-
-**Issue:** `ModuleNotFoundError: No module named 'flask'`
-- **Solution:** Ensure virtual environment is activated and dependencies are installed:
-  ```bash
-  source .venv/bin/activate
-  pip install -r requirements.txt
-  ```
-
-**Issue:** `Address already in use` error on port 5000
-- **Solution:** Kill the process using port 5000:
-  ```bash
-  lsof -ti:5000 | xargs kill -9
-  ```
-
-**Issue:** Database schema errors
-- **Solution:** Delete and recreate the database:
-  ```bash
-  rm kiwifruit.db
-  python app.py
-  ```
-
-### iOS App Issues
-
-**Issue:** Cannot connect to backend from simulator
-- **Solution:** Ensure Flask server is running and URL in `APIClient.swift` matches the server address
-
-**Issue:** Cannot connect from physical device
-- **Solution:** 
-  1. Use your Mac's local IP instead of `localhost`
-  2. Ensure both devices are on the same Wi-Fi network
-  3. Check firewall settings allow incoming connections on port 5000
-
-**Issue:** Photo picker not showing images
-- **Solution:** 
-  1. Simulator: Add photos via Simulator menu: Photos > Add Photos
-  2. Device: Grant photo library permissions in Settings > Privacy
-
-**Issue:** Build errors in Xcode
-- **Solution:**
-  1. Clean build folder: `Cmd+Shift+K`
-  2. Delete derived data: `Cmd+Shift+Option+K`
-  3. Restart Xcode
 
 ## Next Steps
 

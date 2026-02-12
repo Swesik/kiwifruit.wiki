@@ -11,8 +11,3 @@ Welcome to the KiwiFruit project documentation! This wiki provides comprehensive
 5. [View UI/UX](View-UI-UX) - User interface and experience design *(to be completed)*
 6. [Team Roster](Team-Roster) - Team members and contributions
 
----
-
-## Getting Help
-
-For issues or questions, please open an issue on the GitHub repository or contact the team members listed in the [Team Roster](Team-Roster).
