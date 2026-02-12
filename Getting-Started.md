@@ -6,9 +6,10 @@ This guide will help you set up and run the KiwiFruit project on your local mach
 
 ### For iOS Development
 - **macOS** (Monterey 12.0 or later recommended)
-- **Xcode** 14.0 or later
-- **iOS Simulator** or physical iOS device (iOS 16.0+)
+- **Xcode** 15.0 or later (Swift 6.2 support required)
+- **iOS Simulator** or physical iOS device (iOS 17.0+)
 - **Apple Developer Account** (for device deployment)
+- **Swift 6.2** - Modern concurrency and observation features
 
 ### For Backend Development
 - **Python** 3.8 or later
@@ -22,14 +23,29 @@ This guide will help you set up and run the KiwiFruit project on your local mach
 The iOS app is built with **SwiftUI** and uses native iOS frameworks. All dependencies are part of the iOS SDK and require no external package manager.
 
 #### Direct Dependencies:
-- **SwiftUI** - UI framework for building native iOS interfaces
-- **Foundation** - Core Swift framework for fundamental data types and utilities
+- **SwiftUI** - Declarative UI framework for building native iOS interfaces
+- **Swift Observation** - Modern `@Observable` macro for state management (Swift 6.2)
+- **Foundation** - Core Swift framework with async/await networking
 - **PhotosUI** - Framework for accessing device photo library
-- **UIKit** - iOS UI framework (bridged to SwiftUI where needed)
+- **Swift Concurrency** - Structured concurrency with `async`/`await` and `Task`
 
 #### iOS SDK Requirements:
-- Minimum iOS version: **iOS 16.0**
-- Target SDK: **iOS 17.0** (or latest)
+- **Swift version**: Swift 6.2 (required for `@Observable` macro)
+- **Minimum iOS version**: iOS 17.0
+- **Target SDK**: iOS 17.0 or latest
+- **Xcode**: 15.0+ with Swift 6.2 support
+
+#### State Management (Swift 6.2):
+- Uses **`@Observable` macro** (NOT `ObservableObject`)
+- **NO** `@Published`, `@StateObject`, `@ObservedObject`, or `@EnvironmentObject`
+- Direct property observation at type level
+- `@Bindable` for two-way bindings
+
+#### Concurrency Model:
+- **Swift Structured Concurrency** only
+- `async`/`await` for all asynchronous operations
+- `@MainActor` for UI-bound ViewModels
+- **NO** `DispatchQueue`, `RunLoop`, or manual threading
 
 ### Backend Server (Flask)
 

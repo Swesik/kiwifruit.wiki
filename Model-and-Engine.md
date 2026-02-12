@@ -170,70 +170,130 @@ KiwiFruit uses a hybrid architecture with distinct frontend and backend engines:
 
 ---
 
-#### 2. State Management Engine (Stores)
-**Purpose**: Single source of truth for application state
+#### 2. State Management Engine (ViewModels with @Observable)
+**Purpose**: Single source of truth for application state using Swift 6.2 Observation
 
-This is the **core engine** of the iOS app. All data flows through these stores.
+This is the **core engine** of the iOS app. All data flows through these ViewModels using modern `@Observable` macro.
+
+**Architecture**: MVVM with Swift 6.2 Observation Framework
 
 **Components**:
 
-##### SessionStore
+##### SessionViewModel
+```swift
+@Observable @MainActor
+final class SessionViewModel {
+    var currentUser: User?
+    var authToken: String?
+    var isAuthenticated: Bool = false
+    
+    // Async operations
+    func login(username: String, password: String) async throws { }
+    func logout() async { }
+}
+```
+
 - **Responsibility**: Manage user authentication and session state
 - **State**: Current user, auth token, login status
 - **Operations**: Login, logout, sign up, token persistence
-- **Persistence**: Stores token in `UserDefaults` for auto-login
+- **Persistence**: Stores token in `Keychain` (not UserDefaults)
+- **Concurrency**: `@MainActor` for UI updates, `async`/`await` for operations
 
-##### PostsStore
+##### PostsViewModel
+```swift
+@Observable @MainActor
+final class PostsViewModel {
+    var posts: [Post] = []
+    var isLoading: Bool = false
+    var currentPage: Int = 1
+    
+    func loadInitial() async throws { }
+    func loadMore() async throws { }
+}
+```
+
 - **Responsibility**: Manage feed data and pagination
 - **State**: Array of posts, loading state, page number
 - **Operations**: 
-  - `loadInitial()` - Load first page
-  - `loadMore()` - Pagination for infinite scroll
+  - `loadInitial()` - Load first page (async)
+  - `loadMore()` - Pagination for infinite scroll (async)
   - `addPost()` - Prepend new post
   - `updateLikes()` - Update like count for a post
 - **Deduplication**: Removes duplicate posts when loading new pages
+- **Concurrency**: All operations use `async`/`await`
 
-##### LikesStore
+##### LikesViewModel
+```swift
+@Observable @MainActor
+final class LikesViewModel {
+    var likedPostIds: Set<String> = []
+    
+    func like(_ postId: String) async throws { }
+    func unlike(_ postId: String) async throws { }
+}
+```
+
 - **Responsibility**: Track which posts user has liked
 - **State**: Set of liked post IDs
 - **Operations**:
-  - `like()` - Optimistic UI update + API call
-  - `unlike()` - Optimistic UI update + API call
+  - `like()` - Optimistic UI update + async API call
+  - `unlike()` - Optimistic UI update + async API call
   - `isLiked()` - Check if user liked a post
-- **Persistence**: Local only (could be extended to UserDefaults)
+- **Persistence**: Local only (could be extended to Keychain)
 
-##### CommentsStore
+##### CommentsViewModel
+```swift
+@Observable @MainActor
+final class CommentsViewModel {
+    var commentsByPost: [String: [Comment]] = [:]
+    
+    func fetchComments(for postId: String) async throws { }
+    func addComment(to postId: String, text: String) async throws { }
+}
+```
+
 - **Responsibility**: Manage comments for posts
 - **State**: Dictionary mapping post ID → array of comments
 - **Operations**:
-  - `fetchComments()` - Load comments for a post
-  - `addComment()` - Create new comment
-  - `deleteComment()` - Remove comment
-- **Current Implementation**: Local only (prototype)
-- **Future**: Sync with backend
+  - `fetchComments()` - Load comments asynchronously
+  - `addComment()` - Create new comment (async)
+  - `deleteComment()` - Remove comment (async)
+- **Future**: Sync with backend using repository pattern
 
-**How they work together**:
-```
-User likes a post
+**How they work together (Swift 6.2 style)**:
+```swift
+// User likes a post
+PostRow: {
+    Button("Like") {
+        Task {
+            await likesViewModel.like(postId)
+        }
+    }
+}
     ↓
-PostRow calls LikesStore.like(postId)
+LikesViewModel.like(postId):
+    - Optimistically update: likedPostIds.insert(postId)
+    - UI updates automatically (view re-renders)
     ↓
-LikesStore optimistically updates local state (adds to liked set)
+    - await apiClient.likePost(postId) // async network call
     ↓
-PostRow UI updates immediately (heart turns red)
+    - Get new like count from server
     ↓
-LikesStore calls APIClient.likePost(postId) in background
+    - await postsViewModel.updateLikes(postId, newCount)
     ↓
-API returns new like count
+PostsViewModel.updateLikes:
+    - Update post.likes in posts array
+    - UI updates automatically
     ↓
-LikesStore calls PostsStore.updateLikes(postId, newCount)
-    ↓
-PostsStore updates post's like count
-    ↓
-All views observing that post refresh automatically
+All views observing the post refresh (automatic with @Observable)
 ```
 
-**Technology**: SwiftUI's Combine framework (`ObservableObject`, `@Published`)
+**Technology**: Swift 6.2 Observation Framework
+- `@Observable` macro (NOT `ObservableObject`)
+- Direct property observation
+- `@MainActor` for UI isolation
+- `async`/`await` for all operations
+- NO `@Published`, `@StateObject`, or Combine
 
 ---
 
@@ -673,23 +733,31 @@ User taps heart icon on post
 
 ### How Each Component is Implemented
 
-#### SwiftUI Views
+#### SwiftUI Views (Swift 6.2)
 - **Technology**: SwiftUI declarative framework
-- **State Management**: Uses `@StateObject`, `@ObservedObject`, `@State`, `@Binding`
+- **State Management**: 
+  - Direct observation of `@Observable` ViewModels
+  - `@State` for local view state
+  - `@Bindable` for two-way bindings
+  - **NO** `@StateObject`, `@ObservedObject`, `@EnvironmentObject`
 - **Lifecycle**: SwiftUI automatically manages view lifecycle
-- **Rendering**: Virtual DOM-like diffing for efficient updates
+- **Rendering**: Efficient updates through Observation framework
+- **Async Actions**: Use `Task { }` for all async operations in views
 
-#### State Stores
-- **Pattern**: Observable Object pattern
-- **Implementation**: Classes conforming to `ObservableObject` protocol
-- **Publishing**: `@Published` property wrapper for automatic change notifications
-- **Concurrency**: Uses Swift's `actor` model implicitly (main thread)
+#### ViewModels (Swift 6.2)
+- **Pattern**: MVVM with `@Observable` macro
+- **Implementation**: Classes annotated with `@Observable` and `@MainActor`
+- **Publishing**: Automatic observation at type level (no `@Published` needed)
+- **Concurrency**: Swift Structured Concurrency with `async`/`await`
+- **Actor Isolation**: `@MainActor` for UI-bound ViewModels
 
-#### API Client
-- **Networking**: `URLSession` (Apple's native HTTP client)
-- **Concurrency**: Swift's `async`/`await` (structured concurrency)
+#### API Client (Swift 6.2)
+- **Networking**: `URLSession` with async/await APIs
+- **Concurrency**: Swift Structured Concurrency (`async`/`await`, `Task`)
 - **Serialization**: `Codable` protocol (JSON ↔ Swift structs)
-- **Error Handling**: `throws` keyword and `Result` types
+- **Error Handling**: Typed `throws` with domain-specific errors
+- **Thread Safety**: All operations naturally thread-safe with async/await
+- **NO DispatchQueue**: Uses structured concurrency exclusively
 
 #### Flask Backend
 - **Framework**: Flask (lightweight WSGI framework)
@@ -707,29 +775,43 @@ User taps heart icon on post
 
 ## Platform and SDK Usage
 
-### iOS Platform SDKs
+### iOS Platform SDKs (Swift 6.2)
 
-Since KiwiFruit has no "engine" in the traditional game sense, we rely entirely on iOS platform SDKs:
+KiwiFruit uses modern iOS frameworks with Swift 6.2 features:
 
 1. **SwiftUI Framework**
-   - Provides declarative UI building blocks
-   - Handles view rendering and layout
-   - Manages state-driven UI updates
+   - Declarative UI building blocks
+   - Native integration with `@Observable`
+   - Efficient rendering with Observation framework
+   - `NavigationStack` for navigation (NO `NavigationView`)
 
-2. **PhotosUI Framework**
+2. **Swift Observation Framework** (Swift 6.2)
+   - `@Observable` macro for state management
+   - Type-level observation (not property-level)
+   - Replaces Combine for UI state observation
+   - `@Bindable` for two-way bindings
+
+3. **Swift Concurrency** (Swift 6.2)
+   - Structured concurrency with `async`/`await`
+   - `Task` for async operations in synchronous contexts
+   - `@MainActor` for UI thread isolation
+   - Actor isolation for thread safety
+   - **Replaces**: All `DispatchQueue` and `RunLoop` usage
+
+4. **PhotosUI Framework**
    - `PhotosPicker` for accessing photo library
    - Handles permissions and user privacy
-   - Converts photos to `Data` for upload
+   - Async photo loading with `async`/`await`
 
-3. **Foundation Framework**
-   - Networking (`URLSession`)
+5. **Foundation Framework**
+   - Async networking (`URLSession` with `async`/`await`)
    - JSON parsing (`JSONDecoder`/`JSONEncoder`)
    - Data types (`Date`, `URL`, `Data`)
-   - Local storage (`UserDefaults`)
+   - Secure storage (`Keychain`, NOT `UserDefaults` for sensitive data)
 
-4. **Combine Framework** (implicitly)
-   - Powers `@Published` and `ObservableObject`
-   - Reactive state management
+6. **Security Framework**
+   - Keychain for sensitive data (auth tokens, credentials)
+   - Replaces `UserDefaults` for security-critical data
 
 ### Backend "Engine"
 
