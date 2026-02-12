@@ -1,0 +1,333 @@
+# API Reference
+
+### app.close_connection(exception)
+
+Close the database connection at the end of the app context.
+
+Registered with Flask’s teardown mechanism so it runs automatically
+after each request or when the app context is popped.
+
+* **Parameters:**
+  **exception** – Any exception that triggered the teardown, or `None`.
+
+### app.comments_handler()
+
+Create or delete a comment.
+
+**POST** `/comments`
+
+Dispatches on the `operation` form field:
+
+- `create`: Adds a new comment. Requires `text` and `postid` form fields.
+- `delete`: Removes a comment. Requires `commentid` form field.
+  Only the comment owner may delete it.
+
+Requires authentication for all operations.
+
+* **Returns:**
+  JSON `{"status": "ok"}` on success.
+* **Status 200:**
+  Operation completed.
+* **Status 400:**
+  Missing required fields or unknown operation.
+* **Status 403:**
+  Not authenticated, or attempting to delete another user’s comment.
+
+### app.create_session()
+
+Create a new session (login).
+
+**POST** `/sessions`
+
+Accepts a JSON body with `username` and `password`. Verifies the
+password against the stored salted SHA-512 hash, generates a session
+token, and returns it along with the authenticated user object.
+Also sets an `httponly` session cookie for browser clients.
+
+* **Json string username:**
+  Account username.
+* **Json string password:**
+  Account password (plaintext, hashed server-side).
+* **Returns:**
+  JSON with `token` (str) and `user` object.
+* **Status 200:**
+  Login successful.
+* **Status 400:**
+  Missing `username` or `password`.
+* **Status 403:**
+  Invalid credentials.
+
+### app.create_user()
+
+Create a new user account.
+
+**POST** `/users`
+
+Stores a salted SHA-512 password hash. Returns 409 if the username is
+already taken.
+
+* **Json string username:**
+  Desired username (required).
+* **Json string password:**
+  Account password in plaintext (required, hashed server-side).
+* **Json string fullname:**
+  Display name (optional, defaults to username).
+* **Json string email:**
+  Email address (optional, defaults to `<username>@example.com`).
+* **Returns:**
+  JSON user object with `id`, `username`, `displayName`,
+  and `avatarURL`.
+* **Status 201:**
+  User created successfully.
+* **Status 400:**
+  Missing `username` or `password`.
+* **Status 409:**
+  Username already exists.
+
+### app.follow_user(username)
+
+Follow or unfollow a user.
+
+**POST** `/users/<username>/follow` — Follow the specified user.
+Silently succeeds if the relationship already exists.
+
+**DELETE** `/users/<username>/follow` — Unfollow the specified user.
+
+Requires authentication. A user cannot follow themselves.
+
+* **Parameters:**
+  **username** (*str*) – The username of the user to follow or unfollow.
+* **Returns:**
+  JSON `{"status": "ok"}`.
+* **Status 200:**
+  Operation completed.
+* **Status 400:**
+  Attempting to follow yourself.
+* **Status 403:**
+  Not authenticated.
+* **Status 404:**
+  Target user not found.
+
+### app.get_db()
+
+Return the SQLite database connection for the current app context.
+
+Creates a new connection if one does not already exist, storing it on
+Flask’s `g` object so it is reused within the same request.
+Rows are returned as `sqlite3.Row` objects for dict-style access.
+
+* **Returns:**
+  Active SQLite database connection.
+* **Return type:**
+  sqlite3.Connection
+
+### app.get_followers(username)
+
+Retrieve the list of users following the specified user.
+
+**GET** `/users/<username>/followers`
+
+* **Parameters:**
+  **username** (*str*) – The username whose followers to retrieve.
+* **Returns:**
+  JSON list of user objects, ordered by most-recently-followed first.
+* **Status 200:**
+  Followers returned.
+* **Status 404:**
+  User not found.
+
+### app.get_following(username)
+
+Retrieve the list of users that the specified user is following.
+
+**GET** `/users/<username>/following`
+
+* **Parameters:**
+  **username** (*str*) – The username whose following list to retrieve.
+* **Returns:**
+  JSON list of user objects, ordered by most-recently-followed first.
+* **Status 200:**
+  Following list returned.
+* **Status 404:**
+  User not found.
+
+### app.get_user(username)
+
+Retrieve a user’s public profile.
+
+**GET** `/users/<username>`
+
+* **Parameters:**
+  **username** (*str*) – The username to look up.
+* **Returns:**
+  JSON user object with `id`, `username`, `displayName`,
+  and `avatarURL`.
+* **Status 200:**
+  User found and returned.
+* **Status 404:**
+  User not found.
+
+### app.get_username_from_token(req)
+
+Resolve the authenticated username from a request’s session token.
+
+Checks the `Authorization: Bearer <token>` header first, then falls back
+to the `session` cookie. Looks the token up in the `sessions` table.
+
+* **Parameters:**
+  **req** (*flask.Request*) – The current Flask request object.
+* **Returns:**
+  The username associated with the token, or `None` if the token
+  is missing or invalid.
+* **Return type:**
+  str or None
+
+### app.handle_exception(e)
+
+Return a JSON 500 response for any unhandled exception.
+
+Logs the full traceback and returns a generic error message to the client
+so internal details are not exposed.
+
+* **Parameters:**
+  **e** – The unhandled exception.
+* **Returns:**
+  JSON `{"error": "internal_server_error", "message": ...}` with status 500.
+
+### app.handle_http_exception(e: HTTPException)
+
+Return a JSON error body for all HTTP exceptions.
+
+Converts Werkzeug `HTTPException` errors
+(e.g. 400, 403, 404) into a consistent JSON response instead of HTML.
+
+* **Parameters:**
+  **e** – The HTTP exception raised.
+* **Returns:**
+  JSON `{"message": ..., "status_code": ...}` with the matching status code.
+
+### app.init_db()
+
+Initialize the database by executing `schema.sql`.
+
+Reads `schema.sql` from the same directory as this file and runs it
+against the database inside an app context. Intended to be called once
+on first run when no database file exists yet.
+
+### app.post_comments(post_id)
+
+Retrieve all comments for a post, ordered oldest first.
+
+**GET** `/posts/<post_id>/comments`
+
+* **Parameters:**
+  **post_id** (*str*) – ID of the post whose comments to fetch.
+* **Returns:**
+  JSON list of comment objects, each containing `id`, `author`,
+  `text`, and `createdAt` (ISO 8601).
+* **Status 200:**
+  Comments returned successfully.
+
+### app.post_detail(post_id)
+
+Retrieve or delete a single post.
+
+**GET** `/posts/<post_id>` — Returns the post object. No authentication required.
+
+**DELETE** `/posts/<post_id>` — Deletes the post and its associated image file.
+Requires authentication; only the post owner may delete it.
+
+* **Parameters:**
+  **post_id** (*str*) – ID of the post.
+* **Returns:**
+  JSON post object (GET) or `{"status": "ok"}` (DELETE).
+* **Status 200:**
+  Success.
+* **Status 403:**
+  Not authenticated or not the post owner (DELETE).
+* **Status 404:**
+  Post not found.
+
+### app.post_like(post_id)
+
+Like or unlike a post.
+
+**POST** `/posts/<post_id>/like` — Adds a like for the authenticated user.
+If already liked, returns the current count without inserting a duplicate.
+
+**DELETE** `/posts/<post_id>/like` — Removes the authenticated user’s like.
+
+* **Parameters:**
+  **post_id** (*str*) – ID of the post to like or unlike.
+* **Returns:**
+  JSON with `likes` (int) — the updated total like count.
+* **Status 200:**
+  Like count returned.
+* **Status 403:**
+  Not authenticated.
+
+### app.posts_handler()
+
+Retrieve the paginated post feed or create a new post.
+
+**GET** `/posts`
+
+Returns posts ordered by creation date descending.
+Supports `page` (0-indexed, default 0) and `pageSize` (default 10)
+query parameters. Authentication is not required to read posts.
+
+**POST** `/posts`
+
+Creates a new post. Requires authentication. Expects a multipart form
+with a `file` field (image) and an optional `caption` field.
+The image is saved with a UUID-based filename to avoid collisions.
+
+* **Returns:**
+  JSON list of post objects (GET) or the created post object (POST).
+* **Status 200:**
+  Feed returned successfully.
+* **Status 400:**
+  Missing file or empty filename (POST).
+* **Status 403:**
+  Not authenticated (POST).
+
+### app.update_user(username)
+
+Update a user’s profile information.
+
+**PUT** `/users/<username>`
+
+Only the authenticated account owner may update their own profile.
+Fields not present in the request body are left unchanged.
+
+* **Parameters:**
+  **username** (*str*) – The username of the account to update.
+* **Json string fullname:**
+  New display name (optional).
+* **Json string email:**
+  New email address (optional).
+* **Returns:**
+  JSON user object reflecting the updated profile.
+* **Status 200:**
+  Profile updated and returned.
+* **Status 403:**
+  Not authenticated or not the account owner.
+* **Status 404:**
+  User not found.
+
+### app.uploaded_file(filename)
+
+Serve an uploaded file, requiring authentication.
+
+**GET** `/uploads/<filename>`
+
+* **Parameters:**
+  **filename** (*str*) – Path to the file inside the uploads folder.
+* **Returns:**
+  The requested file.
+* **Status 200:**
+  File returned successfully.
+* **Status 403:**
+  No valid session token provided.
+* **Status 404:**
+  File not found on disk.
