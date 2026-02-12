@@ -15,6 +15,35 @@ This document describes the KiwiFruit application architecture, data models, sta
 
 ## Storymap
 
+<table>
+<tr>
+<td width="50%">
+
+![Storymap Stage 1](storymap_stage1.png)
+
+</td>
+<td width="50%">
+
+![Storymap Stage 2](storymap_stage2.png)
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+![Storymap Stage 3](storymap_stage3.png)
+
+</td>
+<td width="50%">
+
+![Storymap Stage 4](storymap_stage4.png)
+
+</td>
+</tr>
+</table>
+
+---
+
 ### User Journey Map
 
 KiwiFruit is designed around the reader's journey of reflection and community engagement:
@@ -66,6 +95,8 @@ KiwiFruit is designed around the reader's journey of reflection and community en
 ---
 
 ## Engine Architecture
+
+![Engine Architecture](engine.jpg)
 
 KiwiFruit uses a hybrid architecture with distinct frontend and backend engines:
 
