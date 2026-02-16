@@ -70,7 +70,7 @@ This LLM Rule is created based on Slide 10 and Slide 11 of C6.2-StoryMap. Some r
 
 ### Allowed Exceptions  
 - `@Bindable` IS PERMITTED and recommended for two-way binding.
-- `@Binding` IS PERMITTED for two-way binding. 
+- `@Binding` IS PERMITTED for two-way binding. `@Bindable` is already part of the new Observation package, but it doesn't hurt to list it explicitly. 
 
 ---
 
