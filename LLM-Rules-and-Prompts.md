@@ -25,6 +25,9 @@ All code must follow modern Swift 6.2 best practices.
 ### Citation Requirement
 **Please provide citation if any rules are provided by others, including LLMs. 10%**
 
+### Citation  
+This LLM Rule is created based on Slide 10 and Slide 11 of C6.2-StoryMap. Some rules are adapted from the "LLM Prompts and Rule File" section. General principles are co-written with Claude.
+
 ---
 
 ## GENERAL PRINCIPLES
@@ -67,7 +70,7 @@ All code must follow modern Swift 6.2 best practices.
 
 ### Allowed Exceptions  
 - `@Bindable` IS PERMITTED and recommended for two-way binding.
-- `@Binding` IS PERMITTED for two-way binding. `@Bindable` is already part of the new Observation package, but it doesn't hurt to list it explicitly.
+- `@Binding` IS PERMITTED for two-way binding. 
 
 ---
 
