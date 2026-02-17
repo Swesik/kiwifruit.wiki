@@ -291,6 +291,16 @@ The image is saved with a UUID-based filename to avoid collisions.
 * **Status 403:**
   Not authenticated (POST).
 
+### app.search_books()
+
+Search for books by title/author/ISBN (stub).
+
+**GET** /books/search?q=<query>
+
+Returns a list of book results. This is currently a stub implementation
+to support the iOS manual search workflow; it can later be replaced with
+external API lookup (Open Library / Google Books) or a local books table.
+
 ### app.update_user(username)
 
 Update a user’s profile information.
