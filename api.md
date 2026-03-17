@@ -1,5 +1,28 @@
 # API Reference
 
+### app.capture_book_scan()
+
+Receive a camera-derived book scan payload for later processing.
+
+**POST** `/books/scan`
+
+Accepts JSON containing either:
+- `barcode`: detected EAN-13 string
+- `ocrText`: OCR-extracted candidate title/author text
+
+At least one payload field must be present.
+
+* **Json string barcode:**
+  Detected EAN-13 barcode value (optional).
+* **Json string ocrText:**
+  OCR candidate text payload (optional).
+* **Returns:**
+  JSON echoing the accepted payload.
+* **Status 200:**
+  Payload accepted.
+* **Status 400:**
+  Missing both barcode and OCR text.
+
 ### app.close_connection(exception)
 
 Close the database connection at the end of the app context.
