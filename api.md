@@ -107,6 +107,80 @@ already taken.
 * **Status 409:**
   Username already exists.
 
+### app.epub_chapters(epub_id)
+
+Retrieve all chapters for an epub.
+
+**GET** `/api/epub/<epub_id>/chapters`
+
+Requires authentication. Only the owner may access. Returns 409 if the
+epub is still being parsed or parsing failed.
+
+* **Parameters:**
+  **epub_id** – ID of the epub.
+* **Returns:**
+  JSON list of chapter objects ordered by chapter number.
+* **Status 200:**
+  Chapters returned.
+* **Status 403:**
+  Not authenticated or not the owner.
+* **Status 404:**
+  Epub not found.
+* **Status 409:**
+  Epub is still LOADING or FAILED.
+
+### app.epub_detail(epub_id)
+
+Retrieve epub metadata and parsing status.
+
+**GET** `/api/epub/<epub_id>`
+
+Requires authentication. Only the owner may access their epub.
+
+* **Parameters:**
+  **epub_id** – ID of the epub.
+* **Returns:**
+  JSON epub object including status and chapter count.
+* **Status 200:**
+  Epub returned.
+* **Status 403:**
+  Not authenticated or not the owner.
+* **Status 404:**
+  Epub not found.
+
+### app.epub_list()
+
+List all epubs belonging to the authenticated user.
+
+**GET** `/api/epubs`
+
+* **Returns:**
+  JSON list of epub metadata objects (no chapter data).
+* **Status 200:**
+  List returned.
+* **Status 403:**
+  Not authenticated.
+
+### app.epub_upload()
+
+Upload an epub file for background parsing.
+
+**POST** `/api/epub`
+
+Accepts a multipart form with a `file` field containing an `.epub` file.
+Saves the file, creates an epub record with LOADING status, and starts
+a background thread to parse chapters.
+
+* **Returns:**
+  JSON epub object with `id`, `title`, `author`, `status`,
+  `originalFilename`, and `createdAt`.
+* **Status 201:**
+  Epub accepted and parsing started.
+* **Status 400:**
+  Missing file, empty filename, or not an .epub file.
+* **Status 403:**
+  Not authenticated.
+
 ### app.follow_user(username)
 
 Follow or unfollow a user.
