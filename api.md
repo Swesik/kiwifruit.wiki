@@ -56,6 +56,42 @@ Requires authentication for all operations.
 * **Status 403:**
   Not authenticated, or attempting to delete another user’s comment.
 
+### app.complete_reading_session(session_id)
+
+End a reading session (host only). Elapsed time is calculated server-side.
+
+**POST** `/reading-sessions/<session_id>/complete`
+
+* **Json string status:**
+  Must be `"completed"`.
+* **Json int pages_read:**
+  Pages read this session (optional).
+* **Returns:**
+  JSON `{"status": "ok"}`.
+* **Status 200:**
+  Session completed.
+* **Status 403:**
+  Not authenticated or not the session host.
+* **Status 404:**
+  Session not found.
+
+### app.create_reading_session()
+
+Start a new reading session.
+
+**POST** `/reading-sessions`
+
+* **Json string book_title:**
+  Title of the book being read (required).
+* **Returns:**
+  JSON `ReadingSession` object.
+* **Status 201:**
+  Session created.
+* **Status 400:**
+  Missing `book_title`.
+* **Status 403:**
+  Not authenticated.
+
 ### app.create_session()
 
 Create a new session (login).
@@ -205,6 +241,23 @@ Requires authentication. A user cannot follow themselves.
 * **Status 404:**
   Target user not found.
 
+### app.get_current_session()
+
+Return the authenticated user for the current token.
+
+**GET** `/users/me`
+
+Used by the iOS client to validate a stored session token on startup.
+Unlike `GET /users/<username>`, this endpoint requires a valid token
+and will return 403 if the token is missing or not in the sessions table.
+
+* **Returns:**
+  JSON user object.
+* **Status 200:**
+  Token is valid; user returned.
+* **Status 403:**
+  Token missing or invalid.
+
 ### app.get_db()
 
 Return the SQLite database connection for the current app context.
@@ -247,6 +300,20 @@ Retrieve the list of users that the specified user is following.
   Following list returned.
 * **Status 404:**
   User not found.
+
+### app.get_friend_reading_sessions()
+
+Return active reading sessions of users the current user follows.
+
+**GET** `/reading-sessions/friends`
+
+* **Returns:**
+  JSON list of `ActiveFriendSession` objects, each containing a
+  `session` (ReadingSession) and `host_elapsed_seconds` (int).
+* **Status 200:**
+  List returned (may be empty).
+* **Status 403:**
+  Not authenticated.
 
 ### app.get_user(username)
 
@@ -310,6 +377,54 @@ Initialize the database by executing `schema.sql`.
 Reads `schema.sql` from the same directory as this file and runs it
 against the database inside an app context. Intended to be called once
 on first run when no database file exists yet.
+
+### app.join_reading_session(session_id)
+
+Join a friend’s active reading session.
+
+**POST** `/reading-sessions/<session_id>/participants`
+
+* **Returns:**
+  JSON `ReadingSession` with updated participants list.
+* **Status 200:**
+  Joined successfully.
+* **Status 403:**
+  Not authenticated.
+* **Status 404:**
+  Session not found or not active/paused.
+
+### app.leave_reading_session(session_id)
+
+Leave a reading session the current user previously joined.
+
+**DELETE** `/reading-sessions/<session_id>/participants`
+
+Does not end the host’s session.
+
+* **Returns:**
+  JSON `{"status": "ok"}`.
+* **Status 200:**
+  Left successfully.
+* **Status 403:**
+  Not authenticated.
+
+### app.pause_reading_session(session_id)
+
+Pause an active reading session (host only).
+
+Accumulates elapsed time server-side using `julianday` and sets
+the session status to `'paused'`.
+
+**POST** `/reading-sessions/<session_id>/pause`
+
+* **Returns:**
+  JSON `{"status": "ok"}`.
+* **Status 200:**
+  Session paused.
+* **Status 403:**
+  Not authenticated or not the session host.
+* **Status 404:**
+  Session not found or not currently active.
 
 ### app.post_comments(post_id)
 
@@ -387,6 +502,24 @@ The image is saved with a UUID-based filename to avoid collisions.
   Missing file or empty filename (POST).
 * **Status 403:**
   Not authenticated (POST).
+
+### app.resume_reading_session(session_id)
+
+Resume a paused reading session (host only).
+
+Sets `resumed_at` to the current time so the next pause or completion
+can accurately measure the newly active interval.
+
+**POST** `/reading-sessions/<session_id>/resume`
+
+* **Returns:**
+  JSON `{"status": "ok"}`.
+* **Status 200:**
+  Session resumed.
+* **Status 403:**
+  Not authenticated or not the session host.
+* **Status 404:**
+  Session not found or not currently paused.
 
 ### app.search_books()
 
