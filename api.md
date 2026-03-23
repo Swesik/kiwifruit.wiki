@@ -1,5 +1,22 @@
 # API Reference
 
+### app.add_completed_book()
+
+Mark a book as fully completed by the authenticated user.
+
+**POST** `/completed-books`
+
+* **Json string book_title:**
+  Title of the completed book (required).
+* **Returns:**
+  JSON object with the new record id and book_title.
+* **Status 201:**
+  Book recorded.
+* **Status 400:**
+  Missing or empty book_title.
+* **Status 403:**
+  Not authenticated.
+
 ### app.capture_book_scan()
 
 Receive a camera-derived book scan payload for later processing.
@@ -241,6 +258,19 @@ Requires authentication. A user cannot follow themselves.
 * **Status 404:**
   Target user not found.
 
+### app.get_completed_books()
+
+Return books the authenticated user has marked as completed.
+
+**GET** `/completed-books`
+
+* **Returns:**
+  JSON list ordered by most recent completion first.
+* **Status 200:**
+  List returned (may be empty).
+* **Status 403:**
+  Not authenticated.
+
 ### app.get_current_session()
 
 Return the authenticated user for the current token.
@@ -310,6 +340,22 @@ Return active reading sessions of users the current user follows.
 * **Returns:**
   JSON list of `ActiveFriendSession` objects, each containing a
   `session` (ReadingSession) and `host_elapsed_seconds` (int).
+* **Status 200:**
+  List returned (may be empty).
+* **Status 403:**
+  Not authenticated.
+
+### app.get_session_history()
+
+Return completed reading sessions for the authenticated user.
+
+**GET** `/session-history`
+
+Used by the iOS client to calculate challenge progress (minutes read,
+books completed, pages read) over rolling time windows.
+
+* **Returns:**
+  JSON list of session history objects ordered by most recent first.
 * **Status 200:**
   List returned (may be empty).
 * **Status 403:**
