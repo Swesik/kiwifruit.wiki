@@ -345,6 +345,19 @@ Return active reading sessions of users the current user follows.
 * **Status 403:**
   Not authenticated.
 
+### app.get_preferences()
+
+Return the authenticated user’s reading preferences.
+
+**GET** `/preferences`
+
+* **Returns:**
+  JSON object with `default_session_length_minutes` and `daily_goal_minutes`.
+* **Status 200:**
+  Preferences returned (defaults used if not yet set).
+* **Status 403:**
+  Not authenticated.
+
 ### app.get_session_history()
 
 Return completed reading sessions for the authenticated user.
@@ -566,6 +579,23 @@ can accurately measure the newly active interval.
   Not authenticated or not the session host.
 * **Status 404:**
   Session not found or not currently paused.
+
+### app.save_preferences()
+
+Create or update the authenticated user’s reading preferences.
+
+**PUT** `/preferences`
+
+Accepts JSON with `default_session_length_minutes` and/or `daily_goal_minutes`.
+
+* **Returns:**
+  JSON with the saved preferences.
+* **Status 200:**
+  Preferences saved.
+* **Status 400:**
+  Invalid or missing fields.
+* **Status 403:**
+  Not authenticated.
 
 ### app.search_books()
 
