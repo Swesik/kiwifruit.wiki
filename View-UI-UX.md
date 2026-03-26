@@ -7,60 +7,60 @@ Screenshots of the current app implementation, organized by user flow.
 ## Authentication
 
 ### Login
-![Login](login.png)
+<img src="login.png" width="300">
 
 ---
 
 ## Focus / Reading Session
 
 ### Start Session
-![Start Session](start-session.png)
+<img src="start-session.png" width="300">
 
 ### Choosing a Book
-![Choosing Book](choosing-book.png)
+<img src="choosing-book.png" width="300">
 
 ### Session Ongoing
-![Session Ongoing](session-ongoing.png)
+<img src="session-ongoing.png" width="300">
 
 ### Post-Session Mood Evaluation
-![Post Session Mood Evaluation](post-session-mood-evaluation.png)
+<img src="post-session-mood-evaluation.png" width="300">
 
 ---
 
 ## Challenges
 
 ### Challenges List
-![Challenges](challenges.png)
+<img src="challenges.png" width="300">
 
 ### Create Your Own Challenge
-![Create Your Own Challenge](create-your-own-challenge.png)
+<img src="create-your-own-challenge.png" width="300">
 
 ---
 
 ## Streak & Mood History
 
 ### Streak Tracker
-![Streak](streak.png)
+<img src="streak.png" width="300">
 
 ### Past Mood History
-![Past Mood History](past-mood-history.png)
+<img src="past-mood-history.png" width="300">
 
 ---
 
 ## Discover
 
 ### Discover Books
-![Discover Books](discover-books.png)
+<img src="discover-books.png" width="300">
 
 ---
 
 ## Profile & Settings
 
 ### Profile Page
-![Profile Page](profile-page.png)
+<img src="profile-page.png" width="300">
 
 ### Settings
-![Settings](setting.png)
+<img src="setting.png" width="300">
 
 ---
 
