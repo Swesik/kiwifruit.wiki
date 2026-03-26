@@ -22,6 +22,9 @@ This is a production-grade iOS reading application.
 Primary goals are smooth reading performance, strong offline support, modern Swift architecture, and high testability.  
 All code must follow modern Swift 6.2 best practices.
 
+### Citation  
+This LLM Rule is created based on Slide 10 and Slide 11 of C6.2-StoryMap. Some rules are adapted from the "LLM Prompts and Rule File" section. General principles are co-written with Claude.
+
 ---
 
 ## GENERAL PRINCIPLES
@@ -62,8 +65,9 @@ All code must follow modern Swift 6.2 best practices.
 - SwiftUI views bind directly to observable properties.  
 - Mixing Combine-based observation with Observation is NOT allowed.  
 
-### Allowed Exception  
+### Allowed Exceptions  
 - `@Bindable` IS PERMITTED and recommended for two-way binding.
+- `@Binding` IS PERMITTED for two-way binding. `@Bindable` is already part of the new Observation package, but it doesn't hurt to list it explicitly. 
 
 ---
 
@@ -112,6 +116,10 @@ All code must follow modern Swift 6.2 best practices.
 - No heavy computation inside view bodies.  
 - Async UI actions must use `Task`.  
 - Use `NavigationStack` only.
+
+### MUST NOT USE (NOT PERMITTED)
+- `GeometryReader`
+- `ZStack` (allowed ONLY if implementing View elevation or other features requiring z-axis differentiation)
 
 ---
 
@@ -170,6 +178,8 @@ When generating code:
 - Force unwrap (`!`) and `try!` are **NOT PERMITTED**.  
 - Business logic inside Views is **NOT PERMITTED**.  
 - Invented APIs are **NOT PERMITTED**.
+- `GeometryReader` is **NOT PERMITTED**.
+- `ZStack` is **NOT PERMITTED** (exception: View elevation or z-axis differentiation only).
 
 ---
 
