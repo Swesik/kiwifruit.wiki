@@ -1,5 +1,20 @@
 # API Reference
 
+### app.adaptive_challenges()
+
+Return a single adaptive challenge based on the user’s mood trends and
+engagement signals. Returns `available=false` only when the user has no
+session history at all (nothing to base a recommendation on).
+
+**GET** `/adaptive-challenges`
+
+* **Returns:**
+  JSON with `available` bool and optional `challenge` object.
+* **Status 200:**
+  Response returned.
+* **Status 403:**
+  Not authenticated.
+
 ### app.add_completed_book()
 
 Mark a book as fully completed by the authenticated user.
@@ -111,6 +126,35 @@ Start a new reading session.
 * **Status 403:**
   Not authenticated.
 
+### app.create_reflection()
+
+Save a reflection after a reading session.
+
+**POST** `/reflections`
+
+* **Json string book_title:**
+  Title of the book.
+* **Json string title:**
+  Optional reflection title; if omitted the server generates one.
+* **Json string prompt:**
+  The reflection prompt shown to the user.
+* **Json string response:**
+  The user’s written reflection.
+* **Json string mood:**
+  Post-session mood (optional).
+* **Json int duration_minutes:**
+  Session duration in minutes (optional).
+* **Json string visibility:**
+  One of `private`, `friends_only`, `public` (default `private`).
+* **Returns:**
+  JSON with the created reflection.
+* **Status 201:**
+  Reflection created.
+* **Status 400:**
+  Missing required fields.
+* **Status 403:**
+  Not authenticated.
+
 ### app.create_session()
 
 Create a new session (login).
@@ -161,6 +205,21 @@ already taken.
   Missing `username` or `password`.
 * **Status 409:**
   Username already exists.
+
+### app.delete_reflection(reflection_id)
+
+Delete a reflection.
+
+**DELETE** `/reflections/<reflection_id>`
+
+* **Returns:**
+  JSON `{"status": "ok"}`.
+* **Status 200:**
+  Deleted.
+* **Status 403:**
+  Not authenticated or not the owner.
+* **Status 404:**
+  Reflection not found.
 
 ### app.epub_chapter_text(epub_id, chapter_num)
 
@@ -283,6 +342,48 @@ Requires authentication. A user cannot follow themselves.
 * **Status 404:**
   Target user not found.
 
+### app.generate_reflection_prompt()
+
+Generate a mood-aware reflection prompt for the user’s recent session.
+
+**POST** `/reflection-prompt`
+
+* **Json string book_title:**
+  Title of the book just read.
+* **Json int duration_minutes:**
+  Session length in minutes.
+* **Json int pages_read:**
+  Pages read this session (optional).
+* **Json string mood:**
+  Post-session mood (focused/inspired/tired).
+* **Returns:**
+  JSON with `prompt` string and `source` (“openai” or “template”).
+* **Status 200:**
+  Prompt generated.
+* **Status 403:**
+  Not authenticated.
+
+### app.generate_session_summary()
+
+Generate a shareable session summary for the user’s reading session.
+
+**POST** `/session-summary`
+
+* **Json string book_title:**
+  Title of the book.
+* **Json int duration_minutes:**
+  Session length in minutes.
+* **Json int pages_read:**
+  Pages read (optional).
+* **Json string mood:**
+  Post-session mood (optional).
+* **Returns:**
+  JSON with `summary` string.
+* **Status 200:**
+  Summary generated.
+* **Status 403:**
+  Not authenticated.
+
 ### app.get_book_description()
 
 Fetch book description from cache or OpenLibrary (two-step process).
@@ -404,6 +505,20 @@ Query params: `limit` (default 8, max 20).
 
 Uses AI to generate personalized book recommendations based on user’s 
 reading history and preferences. Fetches cover URLs from OpenLibrary.
+
+### app.get_reflections_feed()
+
+Return reflections visible to the authenticated user: own reflections
+plus friends’ reflections with `friends_only` or `public` visibility.
+
+**GET** `/reflections`
+
+* **Returns:**
+  JSON list of reflection objects, most recent first.
+* **Status 200:**
+  List returned.
+* **Status 403:**
+  Not authenticated.
 
 ### app.get_session_history()
 
@@ -531,6 +646,21 @@ Does not end the host’s session.
 * **Status 403:**
   Not authenticated.
 
+### app.mood_trends()
+
+Aggregated mood trends and engagement signals for the authenticated user.
+
+**GET** `/mood-trends`
+
+* **Query int days:**
+  Look-back window in days (default 14, max 90).
+* **Returns:**
+  JSON with mood distribution, engagement metrics, and recommendations.
+* **Status 200:**
+  Trends returned.
+* **Status 403:**
+  Not authenticated.
+
 ### app.pause_reading_session(session_id)
 
 Pause an active reading session (host only).
@@ -644,6 +774,15 @@ can accurately measure the newly active interval.
 * **Status 404:**
   Session not found or not currently paused.
 
+### app.run_migrations()
+
+Apply lightweight, idempotent schema patches to an existing database.
+
+Databases created before a column was added to `schema.sql` won’t have
+that column and any query that references it will throw
+`no such column`. Call this on every app startup (alongside `init_db`
+if the DB is new) so stale dev/demo databases stay usable without wiping.
+
 ### app.save_preferences()
 
 Create or update the authenticated user’s reading preferences.
@@ -669,6 +808,25 @@ Search for books by title/author/ISBN (stub).
 
 Returns a list of mock results. Real search integration is handled in a
 separate workstream.
+
+### app.update_reflection(reflection_id)
+
+Update a reflection’s visibility or response.
+
+**PUT** `/reflections/<reflection_id>`
+
+* **Json string visibility:**
+  New visibility (optional).
+* **Json string response:**
+  Updated response text (optional).
+* **Returns:**
+  JSON `{"status": "ok"}`.
+* **Status 200:**
+  Updated.
+* **Status 403:**
+  Not authenticated or not the owner.
+* **Status 404:**
+  Reflection not found.
 
 ### app.update_speed_reading_progress(epub_id)
 
@@ -729,3 +887,18 @@ Serve an uploaded file, requiring authentication.
   No valid session token provided.
 * **Status 404:**
   File not found on disk.
+
+### app.weather_challenge()
+
+Generate an AI-written reading challenge inspired by the user’s local
+weather. Returns `available=false` on any failure (no template fallback).
+
+**POST** `/weather-challenge`
+
+* **Json float latitude:**
+  User’s latitude.
+* **Json float longitude:**
+  User’s longitude.
+* **Returns:**
+  JSON `{ available: bool, challenge?: {...} }` matching the
+  adaptive-challenge shape for easy client reuse.
