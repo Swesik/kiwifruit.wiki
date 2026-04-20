@@ -68,7 +68,7 @@ pip install -r requirements.txt
 python app.py
 ```
 
-The Flask server will start on `http://localhost:5000` by default.
+The Flask server will start on `http://localhost:5001` by default.
 
 **Note:** If you have an existing `kiwifruit.db` from a previous schema version, remove it first:
 ```bash
@@ -80,11 +80,11 @@ The server will automatically:
 - Create the SQLite database (`kiwifruit.db`)
 - Initialize tables from `schema.sql`
 - Create an `uploads/` directory for image storage
-- Start listening on port 5000
+- Start listening on port 5001
 
 #### Verify Backend is Running
 ```bash
-curl http://localhost:5000/posts
+curl http://localhost:5001/posts
 ```
 
 You should see an empty array `[]` or sample posts.
@@ -108,7 +108,7 @@ static var shared: APIClientProtocol = RESTAPIClient(baseURL: URL(string: "http:
 If your Flask server runs on a different port or URL, update this line.
 
 **For iOS Simulator:**
-- Use `http://localhost:5000` or `http://127.0.0.1:5000`
+- Use `http://localhost:5001` or `http://127.0.0.1:5000`
 
 **For Physical Device:**
 - Find your Mac's local IP address: `ifconfig | grep "inet "`

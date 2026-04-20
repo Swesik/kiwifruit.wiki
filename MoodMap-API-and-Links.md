@@ -8,13 +8,13 @@ Mood Map is triggered from within a reading session. Once a reading session is a
 
 ## Emotion Detection
 
-Uses **Apple Vision** on-device (`VNDetectFaceRectanglesRequest`). Currently simplified to detect face presence and return `"neutral"` → maps to **Focused**. Full emotion recognition (`VNRecognizeEmotionsRequest`, iOS 17+) is a future TODO.
+Uses **Mentalist** (a third-party CoreML model trained on the FER2013 dataset) for on-device emotion classification. Apple Vision's `VNDetectFaceRectanglesRequest` detects the face rectangle; the cropped region is passed to Mentalist which classifies it into one of 7 emotions mapped to 3 `QuickMood` types.
 
 | Item | Detail |
 |------|--------|
-| Current API | `VNDetectFaceRectanglesRequest` |
-| Target API | `VNRecognizeEmotionsRequest` (iOS 17+) |
-| Input | `CVPixelBuffer` from `AVCaptureSession`, sampled every 2s |
+| Face detection | `VNDetectFaceRectanglesRequest` (Apple Vision) |
+| Emotion classification | Mentalist CoreML model (FER2013 dataset) |
+| Input | `CVPixelBuffer` from `AVCaptureSession`, rate-limited to ~6-7 fps |
 | Vision docs | https://developer.apple.com/documentation/vision |
 
 ---
