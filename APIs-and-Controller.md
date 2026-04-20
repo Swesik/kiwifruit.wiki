@@ -295,36 +295,143 @@ POST /comments
 
 ---
 
-### 5. Recommendations (skeleton)
+### 5. Recommendations
 
-#### Get personalized recommendations
+`GET /recommendations?limit=8` — AI-generated personalized book suggestions. Returns ranked book list with cover URLs from OpenLibrary. Requires auth.
 
-```
-GET /recommendations?limit=8
-```
+Source: [app.py L813-L930](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L813-L930) | [ai_recommendations.py](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/ai_recommendations.py)
 
-**Query parameters**
+---
 
-- `limit` (optional): number of books to return; default **8**, maximum **20**.
+### 6. Users and Social
 
-**Requires authentication**: Yes (`Authorization: Bearer <token>`).
+| Endpoint | Method | Description |
+|---|---|---|
+| `/users/me` | GET | Validate stored token, return current user |
+| `/users/<username>` | GET | Public profile |
+| `/users/<username>` | PUT | Update own profile (fullname, email) |
+| `/users/<username>/follow` | POST | Follow a user |
+| `/users/<username>/follow` | DELETE | Unfollow a user |
+| `/users/<username>/followers` | GET | List followers |
+| `/users/<username>/following` | GET | List following |
 
-**403**: Missing or invalid token.
+All require auth except `GET /users/<username>`.
 
-**200**: JSON array of book objects (snake_case keys; iOS decodes with `keyDecodingStrategy: .convertFromSnakeCase`):
+Source: [app.py L521-L1370](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L521-L1370)
 
-```json
-[
-  {
-    "book_id": 3,
-    "title": "The Great Gatsby",
-    "author": "F. Scott Fitzgerald",
-    "cover_url": "https://covers.openlibrary.org/b/isbn/9780743273565-M.jpg"
-  }
-]
-```
+---
 
-**Behavior (skeleton):** Candidates come from the server `catalog_books` table. Titles the user has already completed (in `session_history`) are excluded. Remaining books are ranked with a simple genre boost derived from past sessions.
+### 7. Book Scanning and Search
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/books/search?q=<query>` | GET | Search books by title/author/ISBN via OpenLibrary |
+| `/books/description?title=<t>&author=<a>` | GET | Fetch book description from OpenLibrary Works API |
+| `/books/scan` | POST | Receive barcode or OCR text payload from camera |
+
+Source: [app.py L618-L1427](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L618-L1427)
+
+---
+
+### 8. Reading Sessions
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/reading-sessions` | POST | Start a new session (book_title required) |
+| `/reading-sessions/<id>/complete` | POST | End session (elapsed time computed server-side) |
+| `/reading-sessions/<id>/pause` | POST | Pause (accumulate elapsed via julianday) |
+| `/reading-sessions/<id>/resume` | POST | Resume paused session |
+| `/reading-sessions/friends` | GET | Active sessions of followed users |
+| `/reading-sessions/<id>/participants` | POST | Join a friend's session |
+| `/reading-sessions/<id>/participants` | DELETE | Leave a session |
+
+All require auth.
+
+Source: [app.py L1428-L1709](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L1428-L1709)
+
+---
+
+### 9. Session History and Completed Books
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/session-history` | GET | Completed sessions (duration, pages, mood, date) |
+| `/completed-books` | POST | Mark a book as finished |
+| `/completed-books` | GET | List user's completed books |
+
+Used by ChallengeViewModel to calculate progress. Requires auth.
+
+Source: [app.py L1709-L1795](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L1709-L1795)
+
+---
+
+### 10. User Preferences
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/preferences` | GET | Return daily_goal_minutes, preferred_genres |
+| `/preferences` | PUT | Update preferences |
+
+Feeds into the recommendation engine. Requires auth.
+
+Source: [app.py L1796-L1868](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L1796-L1868)
+
+---
+
+### 11. Adaptive Intelligence
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/mood-trends?days=14` | GET | Mood distribution + trend detection (declining/improving/stable) + AI nudge |
+| `/adaptive-challenges` | GET | AI-generated personalized challenge from session history |
+| `/weather-challenge` | POST | AI-generated weather-inspired challenge (takes lat/lon) |
+| `/reflection-prompt` | POST | AI-generated reflection question (takes book/duration/pages/mood) |
+| `/session-summary` | POST | Structured shareable summary text |
+
+All require auth. OpenAI features return `available: false` or fall back to templates on API failure.
+
+Source: [app.py L1870-L2491](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L1870-L2491)
+
+---
+
+### 12. Reflections
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/reflections` | POST | Create reflection (with visibility: private/friends_only/public) |
+| `/reflections` | GET | Feed: own reflections + followed users' non-private ones |
+| `/reflections/<id>` | PUT | Update visibility or response text |
+| `/reflections/<id>` | DELETE | Delete own reflection |
+
+Visibility enforced server-side via follower table. Requires auth.
+
+Source: [app.py L2493-L2697](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L2493-L2697)
+
+---
+
+### 13. Speed Reading / Epub
+
+| Endpoint | Method | Description |
+|---|---|---|
+| `/epub` | POST | Upload epub file (background parsing) |
+| `/epub/<id>` | GET | Epub metadata + parsing status |
+| `/epub/<id>/chapters` | GET | List chapters |
+| `/epub/<id>/chapter/<num>/text` | GET | Chapter plaintext |
+| `/epubs` | GET | List user's epubs |
+| `/speed-reading/progress/<id>` | GET | Saved reading position |
+| `/speed-reading/progress/<id>` | PUT | Update reading position |
+
+All require auth; owner-only access.
+
+Source: [app.py L2699-L3040](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L2699-L3040)
+
+---
+
+### 14. Static Files
+
+`GET /uploads/<filename>` — Serve uploaded images. Requires auth.
+
+Source: [app.py L498-L520](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L498-L520)
 
 ---
 
@@ -332,100 +439,17 @@ GET /recommendations?limit=8
 
 ### APIClient Protocol
 
-The iOS app uses a protocol-based architecture for API communication:
+The iOS app uses a protocol-based architecture. `APIClientProtocol` defines every endpoint method; `RESTAPIClient` implements them with real HTTP calls; `MockAPIClient` returns fake data for previews/tests. All ViewModels receive the client through dependency injection.
 
-```swift
-protocol APIClientProtocol {
-    func fetchPosts(page: Int, pageSize: Int) async throws -> [Post]
-    func createPost(authorId: String, imageData: Data?, caption: String?) async throws -> Post
-    func createSession(username: String, password: String) async throws -> (token: String, user: User)
-    func likePost(_ postId: String) async throws -> Int
-    func unlikePost(_ postId: String) async throws -> Int
-    func fetchComments(postId: String) async throws -> [Comment]
-    func createComment(postId: String, text: String) async throws -> Void
-    func deleteComment(commentId: String) async throws -> Void
-}
-```
-
-### Two Implementations
-
-1. **MockAPIClient**: Returns fake data for testing and UI development
-2. **RESTAPIClient**: Makes real HTTP requests to Flask backend
-
-### Switching Between Mock and Real API
-
-In `APIClient.swift`:
-
-```swift
-// Use Mock (no backend needed)
-static var shared: APIClientProtocol = MockAPIClient()
-
-// Use Real Backend
-static var shared: APIClientProtocol = RESTAPIClient(
-    baseURL: URL(string: "http://localhost:5001")!
-)
-```
-
----
-
-## Data Flow Example
-
-### Creating a Post
-
-```
-User selects photo and taps "Post"
-    ↓
-CreatePostView
-    ↓ postsStore.createPost(imageData, caption)
-PostsStore
-    ↓ apiClient.createPost(authorId, imageData, caption)
-RESTAPIClient
-    ↓ HTTP POST /posts (multipart/form-data)
-Flask Backend
-    ↓ Save image, insert into database
-    ↓ Return Post JSON
-RESTAPIClient
-    ↓ Decode JSON → Post struct
-PostsStore
-    ↓ Add post to feed array
-    ↓ Publish update
-FeedView
-    ↓ Auto re-render
-User sees new post at top of feed
-```
+Source: [APIClient.swift](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/kiwifruit/kiwifruit/Services/APIClient.swift)
 
 ---
 
 ## Error Handling
 
-### HTTP Status Codes
+All Flask endpoints return JSON error bodies via global exception handlers. HTTP status codes: `200/201` success, `400` bad request, `403` not authenticated, `404` not found, `500` internal error. On the iOS side, `RESTAPIClient` checks status codes and throws `URLError(.badServerResponse)` on non-2xx responses. ViewModels catch errors and either surface them to the UI or degrade gracefully (e.g., adaptive challenge returns `available: false`).
 
-- `200 OK`: Successful request
-- `201 Created`: Resource created successfully
-- `400 Bad Request`: Invalid request parameters
-- `401 Unauthorized`: Missing or invalid authentication token
-- `404 Not Found`: Resource not found
-- `500 Internal Server Error`: Server error
-
-### iOS Error Handling
-
-The iOS app handles errors at multiple levels:
-
-1. **Network Level**: `URLSession` throws `URLError`
-2. **API Level**: Custom error types for specific API failures
-3. **UI Level**: Display user-friendly error messages
-
----
-
-## Future API Enhancements
-
-Planned additions:
-
-1. **User Profiles**: `GET /users/{username}`
-2. **Follow System**: `POST /users/{username}/follow`, `GET /users/{username}/followers`
-3. **Search**: `GET /posts/search?q={query}`
-4. **Notifications**: `GET /notifications`
-5. **Challenges**: `GET /challenges`, `POST /challenges/{id}/join`
+Source: [app.py error handlers](https://github.com/Swesik/kiwifruit/blob/a9b12371b561dbdce20b81d6effc526e24dbb8e3/server/app.py#L264-L292)
 
 ---
 
