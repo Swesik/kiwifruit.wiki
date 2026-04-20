@@ -40,4 +40,4 @@ Uses **Apple Vision** on-device (`VNDetectFaceRectanglesRequest`). Currently sim
 
 ---
 
-*Last Updated: March 2026*
+*Last Updated: April 20, 2026*

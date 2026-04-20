@@ -49,5 +49,5 @@ Screenshots of the current app implementation, organized by user flow.
 
 ---
 
-*Last Updated: March 26, 2026*
+*Last Updated: April 20, 2026*
 *Team: Team Kiwifruit*
