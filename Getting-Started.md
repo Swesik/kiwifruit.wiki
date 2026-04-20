@@ -63,29 +63,28 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-#### Step 5: Seed the database with test data
+#### Step 5: Initialize and run the server
 ```bash
-python3 seed_db.py
+python app.py
 ```
 
-#### Step 6: Run the server (from the project root)
-```bash
-cd .. && python3 -m server.app
-```
+The Flask server will start on `http://localhost:5000` by default.
 
-The Flask server will start on `http://localhost:5001` by default.
+**Note:** If you have an existing `kiwifruit.db` from a previous schema version, remove it first:
+```bash
+rm kiwifruit.db
+python app.py
+```
 
 The server will automatically:
-- Create the SQLite database (`kiwifruit.db`) if absent
-- Run lightweight schema migrations on existing databases
+- Create the SQLite database (`kiwifruit.db`)
+- Initialize tables from `schema.sql`
 - Create an `uploads/` directory for image storage
-- Start listening on port 5001
-
-> To reset the database at any time, re-run `python3 seed_db.py` then restart the server.
+- Start listening on port 5000
 
 #### Verify Backend is Running
 ```bash
-curl http://localhost:5001/posts
+curl http://localhost:5000/posts
 ```
 
 You should see an empty array `[]` or sample posts.
@@ -100,11 +99,20 @@ open kiwifruit.xcodeproj
 
 #### Step 2: Configure the API endpoint
 
-The app is configured to connect to the Flask backend at `http://127.0.0.1:5001` by default. If your server runs on a different port or host, update the base URL in `kiwifruit/Services/APIClient.swift`.
+The app is configured to connect to the Flask backend by default. The base URL is set in `/kiwifruit/Services/APIClient.swift`:
+
+```swift
+static var shared: APIClientProtocol = RESTAPIClient(baseURL: URL(string: "http://127.0.0.1:5000")!)
+```
+
+If your Flask server runs on a different port or URL, update this line.
+
+**For iOS Simulator:**
+- Use `http://localhost:5000` or `http://127.0.0.1:5000`
 
 **For Physical Device:**
 - Find your Mac's local IP address: `ifconfig | grep "inet "`
-- Update to `http://YOUR_MAC_IP:5001`
+- Update to `http://YOUR_MAC_IP:5000`
 - Ensure your device is on the same Wi-Fi network
 
 #### Step 3: Build and run
@@ -112,15 +120,11 @@ The app is configured to connect to the Flask backend at `http://127.0.0.1:5001`
 2. Click the **Run** button (▶️) or press `Cmd+R`
 3. The app will build and launch on your selected destination
 
-#### Step 4: Log in with a test account
-
-Log in (do **not** create a new account) with one of the seeded users:
-
-| Username | Password |
-| :--- | :--- |
-| `alice` | `password` |
-| `grace` | `password` |
-| `frank` | `password` |
+#### Step 4: Test the app
+- Create an account or log in
+- Browse the feed
+- Create a post with a photo from your library
+- Like and comment on posts
 
 ### 4. Mock Mode (Optional)
 

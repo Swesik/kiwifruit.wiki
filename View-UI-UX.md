@@ -23,8 +23,8 @@ Screenshots of the current app implementation, organized by user flow.
 
 ## Challenges
 
-### Adaptive Challenges with AI-Generated Goals & Challenge Detail ("Why this?")
-<img src="challenges.png" width="280"> <img src="challenge-detail.png" width="280">
+### Active Challenges Overview & Creating a Custom Challenge
+<img src="challenges.png" width="280"> <img src="create-your-own-challenge.png" width="280">
 
 ---
 
@@ -32,13 +32,6 @@ Screenshots of the current app implementation, organized by user flow.
 
 ### Reading Streak Calendar & Daily Mood Session History
 <img src="streak.png" width="280"> <img src="past-mood-history.png" width="280">
-
----
-
-## Share & Reflect
-
-### Guided Reflection Post with AI Prompt & Session Attachment
-<img src="guided-reflection.png" width="280">
 
 ---
 
@@ -56,5 +49,5 @@ Screenshots of the current app implementation, organized by user flow.
 
 ---
 
-*Last Updated: April 2026*
+*Last Updated: March 26, 2026*
 *Team: Team Kiwifruit*

@@ -4,7 +4,7 @@ This document describes how the iOS frontend communicates with the backend engin
 
 ## Base URL
 
-**Development**: `http://localhost:5001`
+**Development**: `http://localhost:5000`
 
 **Production**: TBD
 
